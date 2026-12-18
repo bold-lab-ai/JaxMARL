@@ -506,15 +506,12 @@ class HanabiGame(MultiAgentEnv):
     def _one_hot_encode_deck(self, deck_of_pairs: jax.Array) -> jax.Array:
         """Generates one-hot card encodings given (color, rank) pairs."""
 
-        def _gen_cards(aidx: jax.Array, _: None) -> Tuple[jax.Array, jax.Array]:
-            color, rank = deck_of_pairs[aidx]
+        def _encode_card(index: jax.Array) -> jax.Array:
+            color, rank = deck_of_pairs[index]
             card = jnp.zeros((self.num_colors, self.num_ranks))
-            card = card.at[color, rank].set(1)
+            return card.at[color, rank].set(1)
 
-            return aidx + 1, card
-
-        _, deck = lax.scan(_gen_cards, jnp.array(0), None, self.deck_size)
-        return deck
+        return jax.vmap(_encode_card)(jnp.arange(self.deck_size))
 
     @partial(jax.jit, static_argnums=[0])
     def _get_target_player_and_hint_index(
