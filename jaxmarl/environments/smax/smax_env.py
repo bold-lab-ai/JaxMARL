@@ -837,7 +837,7 @@ class SMAX(MultiAgentEnv):
                     & jnp.logical_not(self_mask)
                 )
                 idxes = jnp.nonzero(
-                    in_range_mask * jnp.arange(self.num_agents),
+                    in_range_mask,
                     size=self.max_units_per_section,
                     fill_value=-1,
                 )[0]
