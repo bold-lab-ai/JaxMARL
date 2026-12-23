@@ -687,3 +687,26 @@ def test_weapon_cooldown_non_negative(do_jit):
             key, key_step = jax.random.split(key)
             _, state, _, _, _ = env.step_env(key_step, state, move)
         assert jnp.all(state.unit_weapon_cooldowns >= 0.0)
+
+
+@pytest.mark.parametrize(("do_jit"), [False, True])
+def test_conic_obs_observes_first_unit(do_jit):
+    with jax.disable_jit(do_jit):
+        key = jax.random.PRNGKey(0)
+        key, key_reset = jax.random.split(key)
+        env, _, state = create_env(key_reset, conic_observation=True)
+        unit_positions = state.unit_positions.at[0].set(jnp.array([1.0, 1.0]))
+        unit_positions = unit_positions.at[1].set(jnp.array([1.55, 1.5]))
+        state = state.replace(unit_positions=unit_positions)
+        obs = env.get_obs(state)
+        # ally_0 is below and to the left of ally_1, i.e. at an angle of
+        # roughly -0.77 * pi, which falls into the fourth section
+        expected_obs_idx = 3
+        real_obs = obs["ally_1"][
+            expected_obs_idx * 2 * len(env.unit_features) : (expected_obs_idx * 2 + 1)
+            * len(env.unit_features)
+        ]
+        assert jnp.allclose(
+            real_obs,
+            jnp.array([1.0, -0.1374999999, -0.125, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0]),
+        )
