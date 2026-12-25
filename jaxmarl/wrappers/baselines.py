@@ -238,6 +238,20 @@ class SMAXLogEnvState(LogEnvState):
 
 
 class SMAXLogWrapper(JaxMARLWrapper):
+    @staticmethod
+    def completed_episode_metrics(infos):
+        """Average the episodes completed in a rollout, or NaN if none ended."""
+        # Match SMAX IPPO and MAPPO by selecting agent zero once per episode.
+        completed = infos["returned_episode"][..., 0]
+        return {
+            "returns": jnp.mean(
+                infos["returned_episode_returns"][..., 0], where=completed
+            ),
+            "win_rate": jnp.mean(
+                infos["returned_won_episode"][..., 0], where=completed
+            ),
+        }
+
     def __init__(self, env: MultiAgentEnv, replace_info: bool = False):
         super().__init__(env)
         self.replace_info = replace_info

@@ -552,6 +552,9 @@ def make_train(config, env):
                 "qvals": qvals.mean(),
             }
             metrics.update(jax.tree.map(lambda x: x.mean(), infos))
+            if isinstance(env, SMAXLogWrapper):
+                for key, value in env.completed_episode_metrics(infos).items():
+                    metrics.setdefault(key, value)
 
             # update the test metrics
             if config.get("TEST_DURING_TRAINING", True):
