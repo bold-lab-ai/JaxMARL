@@ -37,6 +37,18 @@ All the algorithms take advantage of the `CTRolloutManager` environment wrapper 
 
 You might want to modify this wrapper for your needs.
 
+## SMAX training metrics
+
+Recurrent QMIX and VDN log `returns` and `win_rate` for episodes that ended
+during the current rollout. Like SMAX IPPO and MAPPO, they use agent zero's
+unscaled episode return and the wrapper's win flag (final reward at least 1).
+Each completed episode counts once. Both means are NaN if no episode ended.
+
+For comparison with the default IPPO and MAPPO map, pass `alg.MAP_NAME=2s3z`
+with `+alg=ql_rnn_smax`. Check training budgets and rollout sizes separately.
+The existing `returned_*` training metrics still average all steps, including
+cached results. The `test_*` metrics come from separate greedy rollouts.
+
 ## 🚀 Usage
 
 If you have cloned JaxMARL and you are in the repository root, you can run the algorithms as scripts. You will need to specify which parameter configurations will be loaded by Hydra by choosing them (or adding yours) in the config folder. Below are some examples:
