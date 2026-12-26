@@ -156,8 +156,8 @@ def make_train(config, env):
             max_length=int(config["BUFFER_SIZE"]),
             min_length=int(config["BUFFER_BATCH_SIZE"]),
             sample_batch_size=int(config["BUFFER_BATCH_SIZE"]),
-            add_sequences=False,
-            add_batch_size=int(config["NUM_ENVS"] * config["NUM_STEPS"]),
+            add_sequences=True,
+            add_batch_size=int(config["NUM_ENVS"]),
         )
         buffer = buffer.replace(
             init=jax.jit(buffer.init),
@@ -239,9 +239,8 @@ def make_train(config, env):
             )  # update timesteps count
 
             # BUFFER UPDATE
-            timesteps = jax.tree.map(
-                lambda x: x.reshape(-1, *x.shape[2:]), timesteps
-            )  # (num_envs*num_steps, ...)
+            # Flashbax pairs adjacent timesteps within each environment's row.
+            timesteps = jax.tree.map(lambda x: x.swapaxes(0, 1), timesteps)
             buffer_state = buffer.add(buffer_state, timesteps)
 
             # NETWORKS UPDATE
