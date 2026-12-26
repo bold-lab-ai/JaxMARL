@@ -37,6 +37,8 @@ All the algorithms take advantage of the `CTRolloutManager` environment wrapper 
 
 You might want to modify this wrapper for your needs.
 
+In feed-forward VDN and the CNN variants of VDN and IQL, `NUM_STEPS` controls how many steps each environment collects per update. Replay pairs each observation with the next observation from the same environment, so the TD target remains one step ahead.
+
 ## 🚀 Usage
 
 If you have cloned JaxMARL and you are in the repository root, you can run the algorithms as scripts. You will need to specify which parameter configurations will be loaded by Hydra by choosing them (or adding yours) in the config folder. Below are some examples:
